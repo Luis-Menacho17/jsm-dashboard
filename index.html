@@ -1,0 +1,544 @@
+
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; }
+.dash { font-family: var(--font-sans); padding: 0; }
+.header { background: #1a3a6b; color: #fff; padding: 18px 24px 14px; border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; display: flex; align-items: center; gap: 14px; }
+.header-text h1 { margin: 0; font-size: 17px; font-weight: 500; letter-spacing: .01em; }
+.header-text p { margin: 2px 0 0; font-size: 12px; opacity: .7; }
+.badge { background: #2e5fa3; color: #a8c8f8; font-size: 11px; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+.nav { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+.tab { padding: 10px 18px; font-size: 13px; cursor: pointer; border: none; background: none; color: var(--color-text-secondary); border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; white-space: nowrap; }
+.tab.active { color: #1a3a6b; border-bottom-color: #1a3a6b; font-weight: 500; }
+.tab:hover:not(.active) { color: var(--color-text-primary); }
+.panel { display: none; padding: 20px; }
+.panel.active { display: block; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; text-transform: none; }
+.metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 3px; }
+.metric.up .metric-value { color: #0f6e56; }
+.metric.down .metric-value { color: #993c1d; }
+.metric.warn .metric-value { color: #854f0b; }
+.chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 14px; }
+.chart-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.chart-sub { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-size: 11px; color: var(--color-text-secondary); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); text-align: left; padding: 6px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+td { padding: 7px 8px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+tr:last-child td { border-bottom: none; }
+.pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 500; }
+.pill-up { background: #EAF3DE; color: #3B6D11; }
+.pill-dn { background: #FAECE7; color: #993C1D; }
+.pill-ok { background: #E6F1FB; color: #185FA5; }
+.progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.progress-label { font-size: 11px; color: var(--color-text-secondary); min-width: 80px; }
+.progress-bar { flex: 1; height: 10px; background: var(--color-background-secondary); border-radius: 5px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 5px; transition: width .5s; }
+.progress-val { font-size: 11px; font-weight: 500; color: var(--color-text-primary); min-width: 32px; text-align: right; }
+.highlight-box { background: #EAF3DE; border-left: 3px solid #3B6D11; padding: 10px 14px; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; margin-bottom: 10px; font-size: 12px; color: #27500A; }
+.warn-box { background: #FAECE7; border-left: 3px solid #993C1D; padding: 10px 14px; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; margin-bottom: 10px; font-size: 12px; color: #4A1B0C; }
+.section-head { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .05em; }
+</style>
+
+<div class="dash">
+  <div class="header">
+    <div style="width:36px;height:36px;background:#2e5fa3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🏫</div>
+    <div class="header-text" style="flex:1;">
+      <h1>John S. Martinez Sea &amp; Sky STEM Magnet School</h1>
+      <p>School Continuous Improvement Review · SY 2025–26</p>
+    </div>
+    <div class="badge">2026 Magnet School of Excellence</div>
+  </div>
+
+  <div class="nav">
+    <button class="tab active" onclick="showTab('overview')">Overview</button>
+    <button class="tab" onclick="showTab('ela')">ELA / Literacy</button>
+    <button class="tab" onclick="showTab('math')">Math</button>
+    <button class="tab" onclick="showTab('attendance')">Attendance</button>
+    <button class="tab" onclick="showTab('climate')">Climate</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="tab-overview">
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Total enrollment</div>
+        <div class="metric-value">495</div>
+        <div class="metric-sub">Mar 2026 (Oct: 493)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Students with disabilities</div>
+        <div class="metric-value">14.4%</div>
+        <div class="metric-sub">72 students</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Multilingual learners</div>
+        <div class="metric-value">49.9%</div>
+        <div class="metric-sub">Mar 2026</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">ELA academic growth</div>
+        <div class="metric-value">+12.0%</div>
+        <div class="metric-sub">All students YR diff</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">Math academic growth</div>
+        <div class="metric-value">+10.4%</div>
+        <div class="metric-sub">All students YR diff</div>
+      </div>
+      <div class="metric warn">
+        <div class="metric-label">Chronic absenteeism</div>
+        <div class="metric-value">24.7%</div>
+        <div class="metric-sub">Goal: 20.9%</div>
+      </div>
+    </div>
+
+    <div class="highlight-box">🏆 Named a 2026 Magnet School of Excellence by Magnet Schools of America. ELA academic growth for all students rose 12.0% and math 10.4% year-over-year.</div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">NWEA RIT averages — school vs district</div>
+        <div class="chart-sub">Winter 2025–26, all students</div>
+        <div class="legend"><span><span class="swatch" style="background:#185FA5;"></span>JSM</span><span><span class="swatch" style="background:#B5D4F4;"></span>District</span></div>
+        <div style="position:relative;height:180px;"><canvas id="c-rit"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">4 priority area strategies</div>
+        <div class="chart-sub">JSM School Improvement Plan</div>
+        <div style="padding-top:4px;">
+          <div class="progress-row"><div class="progress-label">Teaching &amp; Learning</div><div class="progress-bar"><div class="progress-fill" style="width:72%;background:#185FA5;"></div></div><div class="progress-val">72%</div></div>
+          <div style="font-size:10px;color:var(--color-text-tertiary);margin:-4px 0 8px 80px;">BOY→MOY progress toward ATG</div>
+          <div class="progress-row"><div class="progress-label">Family &amp; Community</div><div class="progress-bar"><div class="progress-fill" style="width:62%;background:#0F6E56;"></div></div><div class="progress-val">62%</div></div>
+          <div style="font-size:10px;color:var(--color-text-tertiary);margin:-4px 0 8px 80px;">Belonging &amp; community score</div>
+          <div class="progress-row"><div class="progress-label">Culture &amp; Climate</div><div class="progress-bar"><div class="progress-fill" style="width:62%;background:#854F0B;"></div></div><div class="progress-val">62%</div></div>
+          <div style="font-size:10px;color:var(--color-text-tertiary);margin:-4px 0 8px 80px;">Overall climate score (up from 60%)</div>
+          <div class="progress-row"><div class="progress-label">Operating Efficiencies</div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:#534AB7;"></div></div><div class="progress-val">On track</div></div>
+          <div style="font-size:10px;color:var(--color-text-tertiary);margin:-4px 0 0 80px;">NHPS app rollout underway</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">School climate survey — students, parents, staff</div>
+      <div class="chart-sub">2024–25 vs 2025–26</div>
+      <div class="legend"><span><span class="swatch" style="background:#B4B2A9;"></span>2024–25</span><span><span class="swatch" style="background:#185FA5;"></span>2025–26</span></div>
+      <div style="position:relative;height:200px;"><canvas id="c-climate"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ELA -->
+  <div class="panel" id="tab-ela">
+    <div class="metrics">
+      <div class="metric up">
+        <div class="metric-label">ELA performance index</div>
+        <div class="metric-value">51.7</div>
+        <div class="metric-sub">+0.27 vs prior year</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">ELA academic growth</div>
+        <div class="metric-value">62.4%</div>
+        <div class="metric-sub">+12.0% YR diff</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">LAS Links literacy (ML)</div>
+        <div class="metric-value">+16.5%</div>
+        <div class="metric-sub">Year over year</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">LAS Links oral (ML)</div>
+        <div class="metric-value">+13.3%</div>
+        <div class="metric-sub">Year over year</div>
+      </div>
+    </div>
+
+    <div class="highlight-box">Current Data Wise focus area: Literacy. Grade-differentiated learner-centered problems: K-1 phonological awareness · 2-3 decoding · 4-8 finding evidence to support answers/claims.</div>
+
+    <div class="chart-card">
+      <div class="chart-title">NWEA MAP reading achievement — winter 2025–26</div>
+      <div class="chart-sub">Percentile distribution by grade (grades 3–8)</div>
+      <div class="legend"><span><span class="swatch" style="background:#E24B4A;"></span>1–20th pct</span><span><span class="swatch" style="background:#EF9F27;"></span>21–40th pct</span><span><span class="swatch" style="background:#97C459;"></span>41–60th pct</span><span><span class="swatch" style="background:#1D9E75;"></span>61–80th pct</span><span><span class="swatch" style="background:#185FA5;"></span>&gt;80th pct</span></div>
+      <div style="position:relative;height:280px;"><canvas id="c-ela-map"></canvas></div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">mClass reading composite</div>
+        <div class="chart-sub">JSM school average (K–3)</div>
+        <div class="legend"><span><span class="swatch" style="background:#E24B4A;"></span>Well below</span><span><span class="swatch" style="background:#EF9F27;"></span>Below</span><span><span class="swatch" style="background:#97C459;"></span>At</span><span><span class="swatch" style="background:#185FA5;"></span>Above</span></div>
+        <div style="position:relative;height:180px;"><canvas id="c-mclass"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">SBA ELA proficiency trend</div>
+        <div class="chart-sub">% meeting standard</div>
+        <div style="position:relative;height:180px;"><canvas id="c-sba-ela"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATH -->
+  <div class="panel" id="tab-math">
+    <div class="metrics">
+      <div class="metric up">
+        <div class="metric-label">Math performance index</div>
+        <div class="metric-value">50.4</div>
+        <div class="metric-sub">+2.35 vs prior year</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">Math academic growth</div>
+        <div class="metric-value">61.4%</div>
+        <div class="metric-sub">+10.4% YR diff</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">SBA math proficiency</div>
+        <div class="metric-value">17%</div>
+        <div class="metric-sub">Up from 8% in 23–24</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Students at/above grade</div>
+        <div class="metric-value">11%</div>
+        <div class="metric-sub">i-Ready winter 2026</div>
+      </div>
+    </div>
+
+    <div class="highlight-box">Math academic growth for all students rose +10.4% year over year. The SBA Math score more than doubled from 8% (23–24) to 17% (24–25). Math Performance Index improved 2.3 points.</div>
+
+    <div class="chart-card">
+      <div class="chart-title">i-Ready math placement — fall 2025 vs winter 2026</div>
+      <div class="chart-sub">All 420 assessed students (out of 437 total)</div>
+      <div class="legend"><span><span class="swatch" style="background:#185FA5;"></span>Mid/above grade</span><span><span class="swatch" style="background:#97C459;"></span>Early on grade</span><span><span class="swatch" style="background:#EF9F27;"></span>1 grade below</span><span><span class="swatch" style="background:#E24B4A;"></span>2 grades below</span><span><span class="swatch" style="background:#A32D2D;"></span>3+ grades below</span></div>
+      <div style="position:relative;height:200px;"><canvas id="c-math-place"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">BOY → MOY math growth comparison (JSM vs district)</div>
+      <div class="chart-sub">Progress toward annual typical growth, by grade</div>
+      <div class="legend"><span><span class="swatch" style="background:#185FA5;"></span>JSM</span><span><span class="swatch" style="background:#B4B2A9;"></span>District</span></div>
+      <div style="position:relative;height:240px;"><canvas id="c-math-growth"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="panel" id="tab-attendance">
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Total students</div>
+        <div class="metric-value">495</div>
+        <div class="metric-sub">SY 2025–26</div>
+      </div>
+      <div class="metric warn">
+        <div class="metric-label">Chronically absent (CA)</div>
+        <div class="metric-value">108</div>
+        <div class="metric-sub">24.7% of students</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">Avg daily absence rate</div>
+        <div class="metric-value">7.3%</div>
+        <div class="metric-sub">Down from 7.7% last year</div>
+      </div>
+      <div class="metric warn">
+        <div class="metric-label">End-of-year goal</div>
+        <div class="metric-value">20.9%</div>
+        <div class="metric-sub">Currently at 24.7%</div>
+      </div>
+    </div>
+
+    <div class="warn-box">⚠️ Chronic absenteeism rose from 21.7% (24–25) to 24.7% (25–26). EOY goal is 20.9%. Average daily absence rate improved slightly (7.7% → 7.3%), showing early intervention impact.</div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">Chronic absenteeism by grade level</div>
+        <div class="chart-sub">SY 2025–26 (% chronically absent)</div>
+        <div style="position:relative;height:220px;"><canvas id="c-abs-grade"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Days missed distribution</div>
+        <div class="chart-sub">All students, SY 2025–26</div>
+        <div class="legend"><span><span class="swatch" style="background:#97C459;"></span>0–4 days</span><span><span class="swatch" style="background:#EF9F27;"></span>5–10</span><span><span class="swatch" style="background:#E8593C;"></span>11–14</span><span><span class="swatch" style="background:#E24B4A;"></span>15–17</span><span><span class="swatch" style="background:#A32D2D;"></span>18+</span></div>
+        <div style="position:relative;height:220px;"><canvas id="c-abs-bucket"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Attendance comparison: 24–25 vs 25–26</div>
+      <div class="chart-sub">Key metrics side by side</div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Metric</th><th>SY 24–25</th><th>SY 25–26</th><th>Change</th></tr>
+          <tr><td>Total students</td><td>435</td><td>495</td><td><span class="pill pill-ok">+60</span></td></tr>
+          <tr><td>Chronically absent</td><td>96</td><td>108</td><td><span class="pill pill-dn">+12</span></td></tr>
+          <tr><td>% chronically absent</td><td>21.7%</td><td>24.7%</td><td><span class="pill pill-dn">+3.0 pts</span></td></tr>
+          <tr><td>Avg daily absence rate</td><td>7.7%</td><td>7.3%</td><td><span class="pill pill-up">−0.4 pts</span></td></tr>
+          <tr><td>EOY goal</td><td>25.1%</td><td>20.9%</td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIMATE -->
+  <div class="panel" id="tab-climate">
+    <div class="metrics">
+      <div class="metric up">
+        <div class="metric-label">Overall climate (students)</div>
+        <div class="metric-value">62%</div>
+        <div class="metric-sub">Up from 58%</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">Overall climate (parents)</div>
+        <div class="metric-value">85%</div>
+        <div class="metric-sub">Up from 78%</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">Overall climate (staff)</div>
+        <div class="metric-value">87%</div>
+        <div class="metric-sub">Up from 81%</div>
+      </div>
+      <div class="metric up">
+        <div class="metric-label">Community partnerships</div>
+        <div class="metric-value">14+</div>
+        <div class="metric-sub">Growing from 9 in 2023</div>
+      </div>
+    </div>
+
+    <div class="highlight-box">Belonging and Community score rose from 58% to 62%. "I want to go to school every day" increased dramatically from 34% to 47%. 84% of students report having friends at school who care about them.</div>
+
+    <div class="chart-card">
+      <div class="chart-title">Belonging &amp; community — survey highlights</div>
+      <div class="chart-sub">Student responses, 2025–26</div>
+      <div style="padding-top:4px;">
+        <div class="progress-row"><div class="progress-label" style="min-width:230px;font-size:11px;">"Have friends who care about me"</div><div class="progress-bar"><div class="progress-fill" style="width:84%;background:#185FA5;"></div></div><div class="progress-val">84%</div></div>
+        <div class="progress-row"><div class="progress-label" style="min-width:230px;font-size:11px;">"Different backgrounds are valued"</div><div class="progress-bar"><div class="progress-fill" style="width:74%;background:#0F6E56;"></div></div><div class="progress-val">74%</div></div>
+        <div class="progress-row"><div class="progress-label" style="min-width:230px;font-size:11px;">"I want to go to school every day"</div><div class="progress-bar"><div class="progress-fill" style="width:47%;background:#854F0B;"></div></div><div class="progress-val">47%</div></div>
+        <div class="progress-row"><div class="progress-label" style="min-width:230px;font-size:11px;">Overall belonging (up from 58%)</div><div class="progress-bar"><div class="progress-fill" style="width:62%;background:#534AB7;"></div></div><div class="progress-val">62%</div></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">Staff-student relationships</div>
+        <div class="chart-sub">Student survey responses</div>
+        <div style="position:relative;height:160px;"><canvas id="c-staff-rel"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Community partnerships growth</div>
+        <div class="chart-sub">Number of active partners by year</div>
+        <div style="position:relative;height:160px;"><canvas id="c-partners"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(buildCharts, 50);
+}
+
+const built = {};
+function buildCharts() {
+  const active = document.querySelector('.panel.active').id.replace('tab-', '');
+
+  if (active === 'overview' && !built.overview) {
+    built.overview = true;
+    new Chart(document.getElementById('c-rit'), {
+      type: 'bar',
+      data: {
+        labels: ['ELA All', 'ELA SPED', 'ELA ML', 'Math All', 'Math SPED', 'Math ML'],
+        datasets: [
+          { label: 'JSM', data: [196, 182, 190, 190, 183, 187], backgroundColor: '#185FA5' },
+          { label: 'District', data: [200, 189, 192, 192, 187, 190], backgroundColor: '#B5D4F4' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { ticks: { font: { size: 10 } } }, y: { min: 160, ticks: { font: { size: 10 } } } }
+      }
+    });
+
+    new Chart(document.getElementById('c-climate'), {
+      type: 'bar',
+      data: {
+        labels: ['Staff-student rel.', 'Belonging', 'Overall'],
+        datasets: [
+          { label: '2024–25', data: [60, 58, 58], backgroundColor: '#B4B2A9' },
+          { label: '2025–26', data: [62, 62, 62], backgroundColor: '#185FA5' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { min: 50, max: 75, ticks: { callback: v => v + '%', font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+      }
+    });
+  }
+
+  if (active === 'ela' && !built.ela) {
+    built.ela = true;
+    new Chart(document.getElementById('c-ela-map'), {
+      type: 'bar',
+      data: {
+        labels: ['Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'],
+        datasets: [
+          { label: '1–20th', data: [15, 21, 15, 16, 19, 19], backgroundColor: '#E24B4A' },
+          { label: '21–40th', data: [34, 33, 38, 27, 37, 29], backgroundColor: '#EF9F27' },
+          { label: '41–60th', data: [47, 45, 46, 47, 45, 57], backgroundColor: '#97C459' },
+          { label: '61–80th', data: [40, 51, 58, 53, 53, 59], backgroundColor: '#1D9E75' },
+          { label: '>80th', data: [28, 21, 21, 29, 23, 20], backgroundColor: '#185FA5' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { stacked: false, ticks: { font: { size: 10 } } },
+          y: { ticks: { callback: v => v + '%', font: { size: 10 } } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('c-mclass'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Well below', 'Below', 'At', 'Above'],
+        datasets: [{ data: [16, 16, 24, 17], backgroundColor: ['#E24B4A', '#EF9F27', '#97C459', '#185FA5'] }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        cutout: '60%'
+      }
+    });
+
+    new Chart(document.getElementById('c-sba-ela'), {
+      type: 'line',
+      data: {
+        labels: ['21–22', '22–23', '23–24', '24–25'],
+        datasets: [{ label: 'ELA %', data: [null, null, 15, 24], borderColor: '#185FA5', backgroundColor: '#E6F1FB', fill: true, tension: .4 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { min: 0, max: 40, ticks: { callback: v => v + '%', font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+      }
+    });
+  }
+
+  if (active === 'math' && !built.math) {
+    built.math = true;
+    new Chart(document.getElementById('c-math-place'), {
+      type: 'bar',
+      data: {
+        labels: ['Fall 2025', 'Winter 2026'],
+        datasets: [
+          { label: 'Mid/above grade', data: [2, 2], backgroundColor: '#185FA5' },
+          { label: 'Early on grade', data: [9, 9], backgroundColor: '#97C459' },
+          { label: '1 grade below', data: [35, 48], backgroundColor: '#EF9F27' },
+          { label: '2 grades below', data: [28, 21], backgroundColor: '#E24B4A' },
+          { label: '3+ grades below', data: [34, 20], backgroundColor: '#A32D2D' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { stacked: true }, y: { stacked: true, ticks: { callback: v => v + '%', font: { size: 10 } } } }
+      }
+    });
+
+    new Chart(document.getElementById('c-math-growth'), {
+      type: 'bar',
+      data: {
+        labels: ['K', '1', '2', '3', '6', '7', '8'],
+        datasets: [
+          { label: 'JSM', data: [100, 55, 68, 60, 107, 85, 91], backgroundColor: '#185FA5' },
+          { label: 'District', data: [75, 62, 52, 50, 57, 54, 78], backgroundColor: '#B4B2A9' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 120, ticks: { callback: v => v + '%', font: { size: 10 } } },
+          x: { ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  }
+
+  if (active === 'attendance' && !built.attendance) {
+    built.attendance = true;
+    new Chart(document.getElementById('c-abs-grade'), {
+      type: 'bar',
+      data: {
+        labels: ['K', '1', '2', '3', '4', '5', '6', '7', '8'],
+        datasets: [{
+          data: [0, 0, 22, 22, 20, 20, 20, 26, 28],
+          backgroundColor: '#E24B4A'
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 40, ticks: { callback: v => v + '%', font: { size: 10 } } },
+          x: { ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('c-abs-bucket'), {
+      type: 'pie',
+      data: {
+        labels: ['0–4 days (46%)', '5–10 days (26.2%)', '11–14 days (10.8%)', '15–17 days (5.1%)', '18+ days (12%)'],
+        datasets: [{ data: [46, 26.2, 10.8, 5.1, 12], backgroundColor: ['#97C459', '#EF9F27', '#E8593C', '#E24B4A', '#A32D2D'] }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  if (active === 'climate' && !built.climate) {
+    built.climate = true;
+    new Chart(document.getElementById('c-staff-rel'), {
+      type: 'bar',
+      data: {
+        labels: ['2024–25', '2025–26'],
+        datasets: [{ data: [60, 62], backgroundColor: ['#B4B2A9', '#185FA5'] }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { min: 50, max: 75, ticks: { callback: v => v + '%', font: { size: 10 } } } }
+      }
+    });
+
+    new Chart(document.getElementById('c-partners'), {
+      type: 'line',
+      data: {
+        labels: ['2023', 'Fall 2025', '2026+'],
+        datasets: [{ data: [2, 9, 14], borderColor: '#0F6E56', backgroundColor: '#E1F5EE', fill: true, tension: .4, pointRadius: 5 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { min: 0, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+      }
+    });
+  }
+}
+
+setTimeout(buildCharts, 200);
+</script>
